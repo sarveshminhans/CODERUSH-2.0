@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeRush 2.0 — BBDNIIT Hackathon</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1117;
+    --card: #111820;
+    --border: #1e2d3d;
+    --accent: #00e5ff;
+    --accent2: #ff3d6e;
+    --accent3: #a8ff3e;
+    --text: #e6edf3;
+    --muted: #7d8fa8;
+    --glow: 0 0 30px rgba(0,229,255,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    backdrop-filter: blur(20px);
+    background: rgba(8,12,16,0.85);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .nav-logo span { color: var(--accent2); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    background: var(--accent2); color: #fff;
+    border: none; padding: 0.5rem 1.25rem;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nav-cta:hover { background: #ff6b8a; transform: translateY(-1px); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 2px; background: var(--text); transition: all 0.3s; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 6rem 2rem 4rem;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s linear infinite;
+  }
+  @keyframes gridShift { to { background-position: 60px 60px; } }
+
+  .hero-orb {
+    position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(0,229,255,0.06); top: -100px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(255,61,110,0.06); bottom: -80px; left: -80px; }
+  .orb3 { width: 300px; height: 300px; background: rgba(168,255,62,0.04); top: 40%; left: 30%; }
+
+  .hero-content {
+    position: relative; z-index: 1;
+    max-width: 900px; text-align: center;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace; font-size: 0.75rem;
+    color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase;
+    border: 1px solid rgba(0,229,255,0.3); padding: 0.35rem 1rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-title {
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 800; line-height: 0.95;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero-title .line1 { display: block; color: var(--text); }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-subtitle {
+    margin: 1.5rem auto 2.5rem;
+    max-width: 560px;
+    color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-meta {
+    display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .meta-item {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-family: 'Space Mono', monospace; font-size: 0.82rem; color: var(--muted);
+  }
+  .meta-item .icon { color: var(--accent); font-size: 1rem; }
+  .hero-btns {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .btn-primary {
+    background: var(--accent); color: var(--bg);
+    padding: 0.85rem 2.2rem; border: none; cursor: pointer;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,229,255,0.25); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    padding: 0.85rem 2.2rem; border: 1px solid var(--border); cursor: pointer;
+    font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.95rem;
+    letter-spacing: 0.05em; transition: border-color 0.2s, color 0.2s;
+    text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .countdown-wrap {
+    margin-top: 4rem;
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+  .countdown-label {
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1rem;
+  }
+  .countdown {
+    display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+  }
+  .cd-item {
+    text-align: center;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 1rem 1.5rem; min-width: 80px;
+  }
+  .cd-num {
+    font-family: 'Space Mono', monospace; font-size: 2rem; font-weight: 700;
+    color: var(--accent); line-height: 1;
+  }
+  .cd-unit {
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); margin-top: 0.3rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 6rem 2rem; position: relative; z-index: 1; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    color: var(--accent2); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .section-desc { color: var(--muted); max-width: 560px; line-height: 1.75; margin-bottom: 3rem; }
+  .divider { height: 1px; background: var(--border); margin: 0 2rem; }
+
+  /* ── STATS ── */
+  #stats { background: var(--surface); }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px;
+    background: var(--border); border: 1px solid var(--border);
+  }
+  .stat-item {
+    background: var(--surface); padding: 2.5rem 2rem; text-align: center;
+  }
+  .stat-num {
+    font-family: 'Space Mono', monospace; font-size: 2.5rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; letter-spacing: 0.05em; }
+
+  /* ── ABOUT ── */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .about-points { display: flex; flex-direction: column; gap: 1.25rem; }
+  .about-point {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1.25rem; border: 1px solid var(--border); background: var(--card);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .about-point:hover { border-color: var(--accent); transform: translateX(4px); }
+  .about-point-icon {
+    font-size: 1.3rem; min-width: 2.5rem; height: 2.5rem;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.2); flex-shrink: 0;
+  }
+  .about-point-text h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .about-point-text p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+
+  /* ── SCHEDULE ── */
+  #schedule { background: var(--surface); }
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item {
+    display: grid; grid-template-columns: 160px 40px 1fr;
+    gap: 0; align-items: stretch;
+  }
+  .tl-time {
+    padding: 1.5rem 1rem 1.5rem 0; text-align: right;
+    font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--muted);
+    display: flex; align-items: center; justify-content: flex-end;
+  }
+  .tl-line {
+    display: flex; flex-direction: column; align-items: center; position: relative;
+  }
+  .tl-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg);
+    margin-top: 1.85rem; flex-shrink: 0; z-index: 1;
+    box-shadow: 0 0 10px rgba(0,229,255,0.5);
+  }
+  .tl-connector {
+    width: 2px; background: var(--border); flex: 1;
+  }
+  .tl-item:last-child .tl-connector { display: none; }
+  .tl-body {
+    padding: 1.5rem 0 1.5rem 1.5rem; border-bottom: 1px solid transparent;
+  }
+  .tl-body h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .tl-body p { color: var(--muted); font-size: 0.85rem; }
+  .tl-item.highlight .tl-dot { background: var(--accent2); box-shadow: 0 0 10px rgba(255,61,110,0.5); }
+  .tl-item.highlight .tl-body h4 { color: var(--accent2); }
+
+  /* ── PRIZES ── */
+  .prizes-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;
+  }
+  .prize-card {
+    border: 1px solid var(--border); background: var(--card);
+    padding: 2rem 1.5rem; text-align: center; position: relative; overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s;
+  }
+  .prize-card:hover { transform: translateY(-4px); }
+  .prize-card.gold { border-color: #ffd700; }
+  .prize-card.gold::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #ffd700; }
+  .prize-card.silver { border-color: #c0c0c0; }
+  .prize-card.silver::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #c0c0c0; }
+  .prize-card.bronze { border-color: #cd7f32; }
+  .prize-card.bronze::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #cd7f32; }
+  .prize-card.special { border-color: var(--accent3); }
+  .prize-card.special::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent3); }
+  .prize-emoji { font-size: 2.5rem; margin-bottom: 0.75rem; }
+  .prize-position { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+  .prize-amount {
+    font-family: 'Space Mono', monospace; font-size: 2rem; font-weight: 700; color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  .prize-includes { color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
+
+  /* ── CRITERIA ── */
+  #criteria { background: var(--surface); }
+  .criteria-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;
+  }
+  .criteria-card {
+    background: var(--card); border: 1px solid var(--border); padding: 2rem 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .criteria-pct {
+    font-family: 'Space Mono', monospace; font-size: 3rem; font-weight: 700;
+    color: rgba(0,229,255,0.12); position: absolute; right: 1rem; top: 0.5rem;
+    line-height: 1;
+  }
+  .criteria-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .criteria-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.65; }
+  .criteria-bar { height: 3px; background: var(--border); margin-top: 1.25rem; border-radius: 2px; overflow: hidden; }
+  .criteria-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width 1s ease; }
+
+  /* ── ELIGIBILITY ── */
+  .elig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .elig-list { display: flex; flex-direction: column; gap: 1rem; }
+  .elig-item {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 1rem 1.25rem; border: 1px solid var(--border); background: var(--card);
+  }
+  .elig-check { color: var(--accent3); font-size: 1rem; margin-top: 0.1rem; }
+  .elig-item p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+  .elig-item strong { color: var(--text); display: block; margin-bottom: 0.2rem; }
+
+  /* ── REGISTER STRIP ── */
+  #register {
+    background: linear-gradient(135deg, rgba(0,229,255,0.05), rgba(255,61,110,0.05));
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .reg-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+  }
+  .reg-text h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; }
+  .reg-text p { color: var(--muted); margin-top: 0.4rem; font-size: 0.95rem; }
+  .reg-fee {
+    font-family: 'Space Mono', monospace; font-size: 2.5rem; font-weight: 700;
+    color: var(--accent); white-space: nowrap;
+  }
+  .reg-fee span { font-size: 1rem; color: var(--muted); vertical-align: middle; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 3rem 2rem; text-align: center; position: relative; z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'Space Mono', monospace; font-size: 1.3rem;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .footer-logo span { color: var(--accent2); }
+  footer p { color: var(--muted); font-size: 0.85rem; line-height: 1.8; }
+  .footer-divider { width: 40px; height: 2px; background: var(--border); margin: 1.25rem auto; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.5rem; gap: 1.25rem; }
+    .nav-links.open { display: flex; }
+    .nav-cta { display: none; }
+    .hamburger { display: flex; }
+
+    .hero-meta { gap: 1rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .elig-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .tl-item { grid-template-columns: 100px 30px 1fr; }
+    .reg-inner { flex-direction: column; text-align: center; }
+    section { padding: 4rem 1.25rem; }
+    .hero-btns { flex-direction: column; align-items: center; }
+  }
+  @media (max-width: 480px) {
+    .tl-item { grid-template-columns: 85px 24px 1fr; }
+    .cd-num { font-size: 1.5rem; }
+    .cd-item { padding: 0.75rem 1rem; min-width: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Code<span>Rush</span> 2.0</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#prizes">Prizes</a></li>
+    <li><a href="#criteria">Judging</a></li>
+    <li><a href="#eligibility">Eligibility</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Register</button>
+  <div class="hamburger" id="ham" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+  <div class="hero-content">
+    <div class="hero-tag">&#x2726; BBDNIIT &nbsp;·&nbsp; B.Tech CSE &nbsp;·&nbsp; April 14, 2026</div>
+    <h1 class="hero-title">
+      <span class="line1">CODE</span>
+      <span class="line2">RUSH 2.0</span>
+    </h1>
+    <p class="hero-subtitle">A one-day hackathon where ideas collide with code. Build fast, think bold, and compete for glory.</p>
+    <div class="hero-meta">
+      <div class="meta-item"><span class="icon">📅</span> April 14, 2026</div>
+      <div class="meta-item"><span class="icon">⏱</span> 9:00 AM – 5:00 PM</div>
+      <div class="meta-item"><span class="icon">📍</span> Seminar Hall / Auditorium</div>
+      <div class="meta-item"><span class="icon">👥</span> 100–400 students</div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Register Now</button>
+      <a class="btn-outline" href="#about">Learn More →</a>
+    </div>
+    <div class="countdown-wrap">
+      <div class="countdown-label">— Event Countdown —</div>
+      <div class="countdown">
+        <div class="cd-item"><div class="cd-num" id="cd-d">00</div><div class="cd-unit">Days</div></div>
+        <div class="cd-item"><div class="cd-num" id="cd-h">00</div><div class="cd-unit">Hours</div></div>
+        <div class="cd-item"><div class="cd-num" id="cd-m">00</div><div class="cd-unit">Mins</div></div>
+        <div class="cd-item"><div class="cd-num" id="cd-s">00</div><div class="cd-unit">Secs</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="section-inner">
+    <div class="stats-grid">
+      <div class="stat-item"><div class="stat-num">8 hrs</div><div class="stat-label">of Hacking</div></div>
+      <div class="stat-item"><div class="stat-num">400+</div><div class="stat-label">Expected Participants</div></div>
+      <div class="stat-item"><div class="stat-num">2–4</div><div class="stat-label">Members per Team</div></div>
+      <div class="stat-item"><div class="stat-num">₹50</div><div class="stat-label">Entry Fee / Person</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div>
+        <div class="section-tag">// what is this</div>
+        <h2 class="section-title">One Day.<br>Infinite Ideas.</h2>
+        <p class="section-desc">CodeRush 2.0 is an intensive, time-bound hackathon open to all undergraduate students at BBDNIIT. Teams design, prototype, and demo real-world solutions in a single thrilling day.</p>
+        <p class="section-desc" style="margin-top:-1.5rem">The theme and problem statements will be announced <strong style="color:var(--accent)">two weeks before the event</strong>. Teams may pick from curated problems or propose their own within the theme.</p>
+      </div>
+      <div class="about-points">
+        <div class="about-point">
+          <div class="about-point-icon">💡</div>
+          <div class="about-point-text">
+            <h4>Innovation First</h4>
+            <p>Apply technical and creative skills to solve real, impactful problems under time pressure.</p>
+          </div>
+        </div>
+        <div class="about-point">
+          <div class="about-point-icon">🤝</div>
+          <div class="about-point-text">
+            <h4>Team Collaboration</h4>
+            <p>Cross-department teams are encouraged. Bring diverse perspectives to your solution.</p>
+          </div>
+        </div>
+        <div class="about-point">
+          <div class="about-point-icon">🚀</div>
+          <div class="about-point-text">
+            <h4>Build & Demo</h4>
+            <p>From ideation to working prototype — present your solution to an expert jury panel.</p>
+          </div>
+        </div>
+        <div class="about-point">
+          <div class="about-point-icon">🏆</div>
+          <div class="about-point-text">
+            <h4>Win Big</h4>
+            <p>Top teams win prizes, trophies, and opportunities at inter-college competitions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="section-inner">
+    <div class="section-tag">// event timeline</div>
+    <h2 class="section-title">April 14 Schedule</h2>
+    <p class="section-desc">A full day of building, presenting, and celebrating innovation.</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">9:00 – 9:30 AM</div>
+        <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+        <div class="tl-body"><h4>Participant Registration</h4><p>Check in, collect kits, form teams.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">9:30 – 10:00 AM</div>
+        <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+        <div class="tl-body"><h4>Inauguration & Theme Briefing</h4><p>Welcome address, rules overview, theme announcement.</p></div>
+      </div>
+      <div class="tl-item highlight">
+        <div class="tl-time">10:00 AM – 1:00 PM</div>
+        <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+        <div class="tl-body"><h4>⚡ Hacking Session — Phase 1</h4><p>3 hours of focused building. Define, design, develop.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">1:00 – 1:30 PM</div>
+        <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+        <div class="tl-body"><h4>Lunch Break</h4><p>Refuel and recharge for the final stretch.</p></div>
+      </div>
+      <div class="tl-item highlight">
+        <div class="tl-time">1:30 – 4:00 PM</div>
+        <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+        <div class="tl-body"><h4>⚡ Hacking Session — Phase 2</h4><p>Final push. Polish your prototype and prepare the demo.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">4:00 – 4:45 PM</div>
+        <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+        <div class="tl-body"><h4>Project Presentations & Judging</h4><p>Teams present to the jury. Q&A and evaluation.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">4:45 – 5:00 PM</div>
+        <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+        <div class="tl-body"><h4>Prize Distribution & Closing</h4><p>Winners announced, certificates distributed, closing remarks.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PRIZES -->
+<section id="prizes">
+  <div class="section-inner">
+    <div class="section-tag">// recognition</div>
+    <h2 class="section-title">Prizes & Awards</h2>
+    <p class="section-desc">All participants receive digital certificates. Top teams win cash, trophies, and mentorship.</p>
+    <div class="prizes-grid">
+      <div class="prize-card gold">
+        <div class="prize-emoji">🥇</div>
+        <div class="prize-position">1st Place</div>
+        <div class="prize-amount">TBA</div>
+        <div class="prize-includes">Cash Prize<br>Certificate + Trophy<br>Mentorship Opportunity</div>
+      </div>
+      <div class="prize-card silver">
+        <div class="prize-emoji">🥈</div>
+        <div class="prize-position">2nd Place</div>
+        <div class="prize-amount">TBA</div>
+        <div class="prize-includes">Cash Prize<br>Certificate + Trophy<br>Inter-college Recommendation</div>
+      </div>
+      <div class="prize-card bronze">
+        <div class="prize-emoji">🥉</div>
+        <div class="prize-position">3rd Place</div>
+        <div class="prize-amount">TBA</div>
+        <div class="prize-includes">Cash Prize<br>Certificate + Medal<br>Special Recognition</div>
+      </div>
+      <div class="prize-card special">
+        <div class="prize-emoji">✨</div>
+        <div class="prize-position">Best Innovation</div>
+        <div class="prize-amount">TBA</div>
+        <div class="prize-includes">Special Citation<br>Certificate<br>Feature on College Portal</div>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:0.82rem;margin-top:1.5rem;font-family:'Space Mono',monospace">
+      * Prize amounts will be announced once budget approval is confirmed.
+    </p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CRITERIA -->
+<section id="criteria">
+  <div class="section-inner">
+    <div class="section-tag">// how you're judged</div>
+    <h2 class="section-title">Judging Criteria</h2>
+    <p class="section-desc">Projects are evaluated across four dimensions by a panel of expert judges.</p>
+    <div class="criteria-grid">
+      <div class="criteria-card">
+        <div class="criteria-pct">25%</div>
+        <h4>Innovation & Originality</h4>
+        <p>How unique and creative is your approach? Does it stand out from conventional solutions?</p>
+        <div class="criteria-bar"><div class="criteria-fill" style="width:25%"></div></div>
+      </div>
+      <div class="criteria-card">
+        <div class="criteria-pct">30%</div>
+        <h4>Technical Complexity</h4>
+        <p>How well is the solution implemented? Does it demonstrate strong technical skills?</p>
+        <div class="criteria-bar"><div class="criteria-fill" style="width:30%"></div></div>
+      </div>
+      <div class="criteria-card">
+        <div class="criteria-pct">25%</div>
+        <h4>Practical Relevance</h4>
+        <p>Does the project address a real problem with measurable impact and feasibility?</p>
+        <div class="criteria-bar"><div class="criteria-fill" style="width:25%"></div></div>
+      </div>
+      <div class="criteria-card">
+        <div class="criteria-pct">20%</div>
+        <h4>Presentation & Demo</h4>
+        <p>How clearly and confidently is the solution communicated to the judges?</p>
+        <div class="criteria-bar"><div class="criteria-fill" style="width:20%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ELIGIBILITY -->
+<section id="eligibility">
+  <div class="section-inner">
+    <div class="section-tag">// who can join</div>
+    <h2 class="section-title">Eligibility</h2>
+    <div class="elig-grid">
+      <div>
+        <p class="section-desc">Open to all enrolled students at BBDNIIT, regardless of department or year.</p>
+        <div class="elig-list">
+          <div class="elig-item">
+            <span class="elig-check">✓</span>
+            <p><strong>All Undergrad Students</strong>Open to any enrolled student of BBDNIIT.</p>
+          </div>
+          <div class="elig-item">
+            <span class="elig-check">✓</span>
+            <p><strong>Teams of 2–4 Members</strong>Solo entries not accepted. Cross-department teams are encouraged!</p>
+          </div>
+          <div class="elig-item">
+            <span class="elig-check">✓</span>
+            <p><strong>₹50 Entry Fee per Person</strong>Covers event logistics and participation certificate.</p>
+          </div>
+          <div class="elig-item">
+            <span class="elig-check">✓</span>
+            <p><strong>Theme-Based Problem</strong>Use a curated problem or propose your own within the theme.</p>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);padding:2rem">
+        <h3 style="font-size:1.1rem;margin-bottom:1.25rem;color:var(--accent)">What to Bring</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:0.85rem">
+          <li style="color:var(--muted);font-size:0.9rem;display:flex;gap:0.75rem"><span style="color:var(--accent3)">▸</span>Laptop + charger</li>
+          <li style="color:var(--muted);font-size:0.9rem;display:flex;gap:0.75rem"><span style="color:var(--accent3)">▸</span>Valid college ID card</li>
+          <li style="color:var(--muted);font-size:0.9rem;display:flex;gap:0.75rem"><span style="color:var(--accent3)">▸</span>Entry fee (₹50 per person)</li>
+          <li style="color:var(--muted);font-size:0.9rem;display:flex;gap:0.75rem"><span style="color:var(--accent3)">▸</span>Team name & member details</li>
+          <li style="color:var(--muted);font-size:0.9rem;display:flex;gap:0.75rem"><span style="color:var(--accent3)">▸</span>Pre-installed dev tools (no internet guaranteed)</li>
+          <li style="color:var(--muted);font-size:0.9rem;display:flex;gap:0.75rem"><span style="color:var(--accent3)">▸</span>Your best ideas!</li>
+        </ul>
+        <div style="margin-top:2rem;padding:1rem;background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.15)">
+          <p style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--accent);margin-bottom:0.4rem">WiFi Available</p>
+          <p style="font-size:0.82rem;color:var(--muted)">High-speed internet will be provided at the venue. Adequate seating, power points, and display screens will be set up.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="register">
+  <div class="reg-inner">
+    <div class="reg-text">
+      <h2>Ready to Hack?</h2>
+      <p>Register your team and secure your spot before seats fill up.</p>
+    </div>
+    <div class="reg-fee">₹50 <span>/ person</span></div>
+    <button class="btn-primary" style="font-size:1rem;padding:1rem 2.5rem" onclick="alert('Registration link will be shared soon. Stay tuned!')">Register Your Team →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Code<span>Rush</span> 2.0</div>
+  <div class="footer-divider"></div>
+  <p>Organised by <strong style="color:var(--text)">CodeRush Club</strong> &nbsp;·&nbsp; B.Tech CSE<br>
+  Babu Banarasi Das Northern India Institute of Technology, Lucknow<br>
+  <span style="font-size:0.78rem">April 14, 2026 &nbsp;·&nbsp; 9:00 AM – 5:00 PM &nbsp;·&nbsp; Seminar Hall / Main Auditorium</span></p>
+</footer>
+
+<script>
+  // NAV TOGGLE
+  function toggleNav() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  // COUNTDOWN
+  function updateCountdown() {
+    const event = new Date('2026-04-14T09:00:00');
+    const now = new Date();
+    const diff = event - now;
+    if (diff <= 0) {
+      document.getElementById('cd-d').textContent = '00';
+      document.getElementById('cd-h').textContent = '00';
+      document.getElementById('cd-m').textContent = '00';
+      document.getElementById('cd-s').textContent = '00';
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cd-d').textContent = String(d).padStart(2,'0');
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // SCROLL ANIMATIONS
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.about-point, .prize-card, .criteria-card, .elig-item, .tl-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
